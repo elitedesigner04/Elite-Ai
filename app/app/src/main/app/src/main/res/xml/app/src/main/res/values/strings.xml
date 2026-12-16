@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Elite AI</string>
+    <string name="accessibility_desc">Allows Elite AI to close active apps like YouTube and switch to WhatsApp or Calls by voice command.</string>
+</resources>
