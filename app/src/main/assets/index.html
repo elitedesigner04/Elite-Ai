@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f8fafc" id="metaTheme" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Elite AI — Any Task • Anytime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.09);
+      --text: #0f172a;
+      --muted: #64748b;
+      --logo-stroke: #0f172a;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --accent-glow: rgba(16, 185, 129, 0.28);
+      --danger: #dc2626;
+      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b0f19;
+      --surface: #121826;
+      --surface-2: #1a2235;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --logo-stroke: #f8fafc;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-glow: rgba(16, 185, 129, 0.35);
+      --danger: #ef4444;
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; width: 100%; overflow: hidden; }
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Splash */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-logo-wrap { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+    .splash-glow {
+      position: absolute; inset: 10px; border-radius: 50%;
+      background: var(--accent); opacity: 0.18; filter: blur(22px);
+      animation: pulseGlow 1.8s ease-in-out infinite;
+    }
+    .splash-svg { position: relative; width: 94px; height: 94px; animation: floatLogo 2.2s ease-in-out infinite; }
+    .splash-title { font-family: 'Nunito', sans-serif; font-size: 28px; font-weight: 900; letter-spacing: 2.5px; line-height: 1; }
+    .splash-sub { font-size: 11.5px; letter-spacing: 1.8px; color: var(--muted); font-weight: 500; }
+    .loader-bar { width: 140px; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
+    .loader-bar::after {
+      content: ''; display: block; width: 45%; height: 100%; border-radius: 999px;
+      background: var(--accent); animation: slideLoad 1.15s ease-in-out infinite;
+    }
+    @keyframes slideLoad { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(0.92); opacity: 0.16; } 50% { transform: scale(1.18); opacity: 0.34; } }
+    @keyframes floatLogo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+    /* Header */
+    header {
+      flex-shrink: 0;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .app-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-text h1 { font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 900; letter-spacing: 0.6px; line-height: 1.1; }
+    .brand-text span { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .status-dot.listening { background: var(--danger); animation: dotPulse 1s infinite; }
+    @keyframes dotPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.55; } }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn, .pill-btn {
+      height: 36px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; display: grid; place-items: center;
+    }
+    .icon-btn { width: 36px; }
+    .pill-btn { padding: 0 11px; }
+
+    /* Pages */
+    .pages-wrap { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .page {
+      position: absolute; inset: 0; display: none; flex-direction: column;
+      background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; z-index: 1;
+    }
+    .page.active { display: flex; z-index: 5; animation: pageFade 0.18s ease; }
+    @keyframes pageFade { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+
+    .subpage-header {
+      position: sticky; top: 0; z-index: 10;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .back-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .subpage-header h2 { font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 800; flex: 1; }
+    .subpage-body {
+      width: 100%; max-width: 640px; margin: 0 auto;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    /* Home */
+    .home-scroll { flex: 1; overflow-y: auto; padding: 14px 14px 12px; scroll-behavior: smooth; }
+    .container { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+    .voice-hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; box-shadow: var(--shadow-sm);
+    }
+    .voice-hero-info strong { display: block; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; }
+    .voice-hero-info span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .start-voice-btn {
+      flex-shrink: 0; height: 42px; padding: 0 16px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff; font-family: inherit; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+    .start-voice-btn.listening { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35); }
+
+    .quick-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .quick-bar::-webkit-scrollbar { display: none; }
+    .quick-chip {
+      flex-shrink: 0; padding: 7px 13px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+
+    .chat-list { display: flex; flex-direction: column; gap: 10px; }
+    .msg {
+      max-width: 88%; padding: 11px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.5;
+      border: 1px solid var(--border); word-wrap: break-word; white-space: pre-line;
+      animation: msgIn 0.2s ease;
+    }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .msg.user { align-self: flex-end; background: var(--text); color: var(--bg); border-color: transparent; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: var(--surface); color: var(--text); border-bottom-left-radius: 4px; box-shadow: var(--shadow-sm); }
+
+    .msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    /* In-App Browser / YouTube Card */
+    .viewer-frame-wrap {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+      background: #000; border: 1px solid var(--border);
+    }
+    .viewer-frame-wrap iframe { width: 100%; height: 100%; border: none; }
+
+    /* Bottom Dock */
+    .dock {
+      flex-shrink: 0; background: var(--surface); border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); z-index: 20;
+    }
+    .dock-wrap { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .voice-banner {
+      display: none; align-items: center; justify-content: center; gap: 10px;
+      padding: 7px 14px; border-radius: 999px; background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3); font-size: 12px; font-weight: 600; color: var(--accent-dark);
+    }
+    [data-theme="dark"] .voice-banner { color: var(--accent); }
+    .voice-banner.show { display: flex; }
+    .bars { display: flex; align-items: center; gap: 3px; height: 14px; }
+    .bars i { display: block; width: 3px; height: 6px; border-radius: 999px; background: var(--accent); animation: wave 0.9s infinite ease-in-out; }
+    .bars i:nth-child(2) { animation-delay: 0.15s; }
+    .bars i:nth-child(3) { animation-delay: 0.3s; }
+    .bars i:nth-child(4) { animation-delay: 0.45s; }
+    @keyframes wave { 0%, 100% { height: 5px; } 50% { height: 14px; } }
+
+    .input-row { display: flex; align-items: center; gap: 8px; }
+    .text-input {
+      flex: 1; height: 46px; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 14px; padding: 0 14px;
+      font-size: 13.5px; font-family: inherit; outline: none; min-width: 0;
+    }
+    .text-input:focus { border-color: var(--accent); }
+    .send-btn {
+      width: 46px; height: 46px; border-radius: 14px; background: var(--surface-2);
+      color: var(--text); border: 1px solid var(--border); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .mic-btn {
+      width: 48px; height: 48px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+    .mic-btn.listening { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.18); }
+
+    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .nav-tab {
+      background: transparent; border: none; color: var(--muted); font-family: inherit;
+      font-size: 11px; font-weight: 500; padding: 5px 4px; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+
+    /* Full Page Cards */
+    .list-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 15px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 13px; box-shadow: var(--shadow-sm);
+    }
+    .list-item-main { min-width: 0; flex: 1; }
+    .list-item-title { font-weight: 600; color: var(--text); }
+    .list-item-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cmd-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .cmd-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; text-align: left; font-family: inherit; cursor: pointer; color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .cmd-card strong { display: block; font-size: 13px; font-weight: 600; }
+    .cmd-card span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .form-row { display: flex; gap: 8px; }
+    .btn-primary {
+      height: 40px; padding: 0 15px; border-radius: 12px; border: none;
+      background: var(--accent); color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; flex-shrink: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-ghost {
+      padding: 6px 11px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 11.5px;
+      font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn-danger {
+      padding: 6px 10px; border-radius: 9px; border: 1px solid rgba(220, 38, 38, 0.25);
+      background: rgba(220, 38, 38, 0.08); color: var(--danger); font-family: inherit; font-size: 11.5px; font-weight: 500; cursor: pointer;
+    }
+    .section-label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--muted); margin-top: 6px; padding-left: 4px;
+    }
+    .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: var(--border); border-radius: 999px; cursor: pointer; transition: background 0.2s; }
+    .slider::before {
+      content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    @media (max-width: 390px) {
+      .cmd-grid { grid-template-columns: 1fr; }
+      .voice-hero { flex-direction: column; align-items: stretch; }
+      .start-voice-btn { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="splash-logo-wrap">
+      <div class="splash-glow"></div>
+      <svg class="splash-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M25 22 L43 37 L60 16 L77 37 L95 22 L88 53 C88 55 86 56 84 56 H49 C40 56 38 66 49 66 H77 C85 66 85 77 77 77 H49 C38 77 38 89 49 89 H83 V101 H46 C29 101 23 89 28 77 C21 71 21 60 28 54 L25 22 Z"
+              stroke="var(--logo-stroke)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="60" cy="40" r="6.5" fill="#10b981"/>
+      </svg>
+    </div>
+    <div class="splash-title">ELITE AI</div>
+    <div class="splash-sub">ANY TASK • ANYTIME</div>
+    <div class="loader-bar"></div>
+  </div>
+
+  <!-- PAGES CONTAINER -->
+  <div class="pages-wrap">
+
+    <!-- PAGE 1: HOME -->
+    <section class="page active" id="homePage">
+      <header>
+        <div class="brand">
+          <div class="app-logo">
+            <svg width="26" height="26" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M25 22 L43 37 L60 16 L77 37 L95 22 L88 53 C88 55 86 56 84 56 H49 C40 56 38 66 49 66 H77 C85 66 85 77 77 77 H49 C38 77 38 89 49 89 H83 V101 H46 C29 101 23 89 28 77 C21 71 21 60 28 54 L25 22 Z"
+                    stroke="var(--logo-stroke)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="60" cy="40" r="8" fill="#10b981"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>ELITE AI</h1>
+            <span><i class="status-dot" id="headerDot"></i><em id="headerStatus" style="font-style:normal;">Ready</em></span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="pill-btn" id="langBtn">English</button>
+          <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+            <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="home-scroll" id="mainScroll">
+        <div class="container">
+          <div class="voice-hero">
+            <div class="voice-hero-info">
+              <strong>Voice Assistant</strong>
+              <span id="heroSub">Start Voice dabayein — jab tak band na karein, chalti rahegi</span>
+            </div>
+            <button class="start-voice-btn" id="startVoiceBtn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+              <span id="startVoiceLabel">Start Voice</span>
+            </button>
+          </div>
+
+          <div class="quick-bar">
+            <button class="quick-chip" data-cmd="Open YouTube">YouTube</button>
+            <button class="quick-chip" data-cmd="Open WhatsApp">WhatsApp</button>
+            <button class="quick-chip" data-cmd="What time is it?">Time</button>
+            <button class="quick-chip" data-cmd="Today date">Date</button>
+            <button class="quick-chip" data-cmd="Schedule meeting">Meeting</button>
+            <button class="quick-chip" data-cmd="Show notes">My Notes</button>
+          </div>
+
+          <div class="chat-list" id="chat"></div>
+        </div>
+      </div>
+
+      <div class="dock">
+        <div class="dock-wrap">
+          <div class="voice-banner" id="voiceBanner">
+            <div class="bars"><i></i><i></i><i></i><i></i></div>
+            <span id="voiceBannerText">Continuous listening active...</span>
+          </div>
+
+          <div class="input-row">
+            <input type="text" id="textInput" class="text-input" placeholder="Command likhein ya Start Voice dabayein..." autocomplete="off" />
+            <button class="send-btn" id="sendBtn" aria-label="Send">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+            <button class="mic-btn" id="micBtn" aria-label="Voice">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div class="nav-tabs">
+            <button class="nav-tab" data-nav="commandsPage">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              Commands
+            </button>
+            <button class="nav-tab" data-nav="notesPage">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Notes
+            </button>
+            <button class="nav-tab" data-nav="contactsPage">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Contacts
+            </button>
+            <button class="nav-tab" data-nav="settingsPage">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: FULL-PAGE COMMANDS -->
+    <section class="page" id="commandsPage">
+      <div class="subpage-header">
+        <button class="back-btn" data-back aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <h2>Commands</h2>
+      </div>
+      <div class="subpage-body">
+        <div class="cmd-grid">
+          <button class="cmd-card" data-cmd="Open YouTube"><strong>Open YouTube</strong><span>Native app + search</span></button>
+          <button class="cmd-card" data-cmd="Play chill music on YouTube"><strong>In-App Player</strong><span>"Back" se band hoga</span></button>
+          <button class="cmd-card" data-cmd="Open WhatsApp"><strong>WhatsApp</strong><span>Direct WhatsApp app</span></button>
+          <button class="cmd-card" data-cmd="Call 03001234567"><strong>Phone Call</strong><span>"Call [name/num]"</span></button>
+          <button class="cmd-card" data-cmd="Send SMS Hello"><strong>Send SMS</strong><span>Text message app</span></button>
+          <button class="cmd-card" data-cmd="Open Gmail"><strong>Open Gmail</strong><span>Direct Gmail app</span></button>
+          <button class="cmd-card" data-cmd="Schedule meeting"><strong>Calendar Meeting</strong><span>Google Calendar app</span></button>
+          <button class="cmd-card" data-cmd="What time is it?"><strong>Time & Date</strong><span>"Time" ya "Waqt"</span></button>
+          <button class="cmd-card" data-cmd="Light mode"><strong>Light Mode</strong><span>Clean bright UI</span></button>
+          <button class="cmd-card" data-cmd="Dark mode"><strong>Dark Mode</strong><span>Sleek dark UI</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: FULL-PAGE NOTES -->
+    <section class="page" id="notesPage">
+      <div class="subpage-header">
+        <button class="back-btn" data-back aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <h2>Offline Notes</h2>
+        <button class="btn-danger" id="clearNotesBtn">Clear All</button>
+      </div>
+      <div class="subpage-body">
+        <div class="form-row">
+          <input type="text" id="noteInput" class="text-input" placeholder="Naya note likhein..." style="height:42px;" />
+          <button class="btn-primary" id="addNoteBtn">Save</button>
+        </div>
+        <div id="notesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: FULL-PAGE CONTACTS -->
+    <section class="page" id="contactsPage">
+      <div class="subpage-header">
+        <button class="back-btn" data-back aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <h2>Quick Contacts</h2>
+      </div>
+      <div class="subpage-body">
+        <div class="form-row">
+          <input type="text" id="contactName" class="text-input" placeholder="Naam (e.g. Mom)" style="height:42px;" />
+          <input type="tel" id="contactPhone" class="text-input" placeholder="03xx..." style="height:42px;" />
+        </div>
+        <button class="btn-primary" id="addContactBtn">Add Contact</button>
+        <div id="contactsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: FULL-PAGE SETTINGS -->
+    <section class="page" id="settingsPage">
+      <div class="subpage-header">
+        <button class="back-btn" data-back aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <h2>Settings</h2>
+      </div>
+      <div class="subpage-body">
+        <div class="section-label">Voice & Listening</div>
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-title">Keep Mic Always On</div>
+            <div class="list-item-sub">Jab tak aap Stop na karein, auto-restart hota rahega</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="alwaysListenToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-title">Keep Screen Awake</div>
+            <div class="list-item-sub">Listening ke dauran phone screen off na ho</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="wakeLockToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-title">Voice Replies (Female TTS)</div>
+            <div class="list-item-sub">Har jawab bol kar sunaye</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="ttsToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="section-label">Appearance & Language</div>
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-title">Dark Mode</div>
+            <div class="list-item-sub">Light / Dark theme switch karein</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="darkModeToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-title">Voice Language</div>
+            <div class="list-item-sub">English (US) ya Urdu (Pakistan)</div>
+          </div>
+          <button class="btn-ghost" id="settingsLangBtn">English</button>
+        </div>
+
+        <div class="section-label">Data</div>
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-title">Clear Chat History</div>
+            <div class="list-item-sub">Home screen ki purani chat saaf karein</div>
+          </div>
+          <button class="btn-danger" id="clearChatBtn">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: IN-APP YOUTUBE VIEWER (Back voice command works here) -->
+    <section class="page" id="viewerPage">
+      <div class="subpage-header">
+        <button class="back-btn" data-back aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <h2 id="viewerTitle">YouTube Search</h2>
+      </div>
+      <div class="subpage-body">
+        <div class="viewer-frame-wrap">
+          <iframe id="viewerFrame" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+        <div class="form-row">
+          <a id="viewerExternalBtn" class="btn-primary" style="flex:1;" href="https://m.youtube.com">Open in YouTube App</a>
+          <button class="btn-ghost" id="viewerCloseBtn">Close / Back</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);text-align:center;">
+          Voice se <strong>"back"</strong> ya <strong>"wapis jao"</strong> bol kar bhi band kar sakte hain.
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const mainScroll = document.getElementById('mainScroll');
+    const micBtn = document.getElementById('micBtn');
+    const startVoiceBtn = document.getElementById('startVoiceBtn');
+    const startVoiceLabel = document.getElementById('startVoiceLabel');
+    const heroSub = document.getElementById('heroSub');
+    const sendBtn = document.getElementById('sendBtn');
+    const textInput = document.getElementById('textInput');
+    const langBtn = document.getElementById('langBtn');
+    const settingsLangBtn = document.getElementById('settingsLangBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    const metaTheme = document.getElementById('metaTheme');
+    const headerDot = document.getElementById('headerDot');
+    const headerStatus = document.getElementById('headerStatus');
+    const voiceBanner = document.getElementById('voiceBanner');
+    const voiceBannerText = document.getElementById('voiceBannerText');
+    const alwaysListenToggle = document.getElementById('alwaysListenToggle');
+    const wakeLockToggle = document.getElementById('wakeLockToggle');
+    const ttsToggle = document.getElementById('ttsToggle');
+    const viewerFrame = document.getElementById('viewerFrame');
+    const viewerTitle = document.getElementById('viewerTitle');
+    const viewerExternalBtn = document.getElementById('viewerExternalBtn');
+
+    let currentLang = localStorage.getItem('elite_lang') || 'en-US';
+    let isListening = false;
+    let wantListening = false;
+    let isSpeaking = false;
+    let restartTimer = null;
+    let wakeLock = null;
+    let recognition = null;
+
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('splash').classList.add('hide'), 900);
+    });
+
+    // Full-page navigation + Android Back button support
+    function navigateTo(pageId, push = true) {
+      if (pageId !== 'viewerPage') viewerFrame.src = 'about:blank';
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(pageId);
+      if (target) target.classList.add('active');
+      if (pageId === 'notesPage') renderNotes();
+      if (pageId === 'contactsPage') renderContacts();
+      if (push && pageId !== 'homePage') {
+        history.pushState({ pageId }, '', `#${pageId}`);
+      }
+    }
+    window.addEventListener('popstate', () => navigateTo('homePage', false));
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.nav, true));
+    });
+    document.querySelectorAll('[data-back]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (location.hash) history.back();
+        else navigateTo('homePage', false);
+      });
+    });
+    document.getElementById('viewerCloseBtn').addEventListener('click', () => navigateTo('homePage', false));
+
+    // Theme
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('elite_theme', theme);
+      darkModeToggle.checked = theme === 'dark';
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0b0f19' : '#f8fafc');
+      themeIcon.innerHTML = theme === 'dark'
+        ? '<circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    }
+    applyTheme(localStorage.getItem('elite_theme') || 'light');
+    themeBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+    darkModeToggle.addEventListener('change', () => applyTheme(darkModeToggle.checked ? 'dark' : 'light'));
+
+    // Language
+    function updateLangUI() {
+      const label = currentLang === 'ur-PK' ? 'Urdu (PK)' : 'English';
+      langBtn.textContent = label;
+      settingsLangBtn.textContent = label;
+    }
+    function toggleLang() {
+      currentLang = currentLang === 'en-US' ? 'ur-PK' : 'en-US';
+      localStorage.setItem('elite_lang', currentLang);
+      updateLangUI();
+      if (recognition) recognition.lang = currentLang;
+      reply(currentLang === 'ur-PK'
+        ? 'Urdu mode active hai. Boliye, kya madad karun?'
+        : 'English mode is active. How can I help you?');
+    }
+    updateLangUI();
+    langBtn.addEventListener('click', toggleLang);
+    settingsLangBtn.addEventListener('click', toggleLang);
+
+    // Wake Lock
+    async function requestWakeLock() {
+      if (!wakeLockToggle.checked || !('wakeLock' in navigator)) return;
+      try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+    }
+    function releaseWakeLock() {
+      if (wakeLock) { try { wakeLock.release(); } catch {} wakeLock = null; }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && wantListening) {
+        requestWakeLock();
+        scheduleRestart(300);
+      }
+    });
+
+    // Storage helpers
+    const getJSON = (k, def = []) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(def)); } catch { return def; } };
+    const setJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const escapeHtml = (str) => str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    // Notes
+    function renderNotes() {
+      const notes = getJSON('elite_notes');
+      const box = document.getElementById('notesList');
+      if (!notes.length) { box.innerHTML = '<div class="list-item"><span class="list-item-sub">Abhi koi note save nahi hai.</span></div>'; return; }
+      box.innerHTML = notes.map((n, i) => `
+        <div class="list-item">
+          <div class="list-item-main"><div class="list-item-title">${escapeHtml(n)}</div></div>
+          <button class="btn-danger" onclick="deleteNote(${i})">Delete</button>
+        </div>`).join('');
+    }
+    window.deleteNote = (i) => { const n = getJSON('elite_notes'); n.splice(i, 1); setJSON('elite_notes', n); renderNotes(); };
+    document.getElementById('addNoteBtn').addEventListener('click', () => {
+      const inp = document.getElementById('noteInput'); if (!inp.value.trim()) return;
+      const n = getJSON('elite_notes'); n.unshift(inp.value.trim()); setJSON('elite_notes', n); inp.value = ''; renderNotes();
+    });
+    document.getElementById('clearNotesBtn').addEventListener('click', () => { localStorage.removeItem('elite_notes'); renderNotes(); });
+
+    // Contacts
+    function renderContacts() {
+      const list = getJSON('elite_contacts');
+      const box = document.getElementById('contactsList');
+      if (!list.length) { box.innerHTML = '<div class="list-item"><span class="list-item-sub">Koi contact save nahi hai. Upar naam aur number add karein.</span></div>'; return; }
+      box.innerHTML = list.map((c, i) => `
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-title">${escapeHtml(c.name)}</div>
+            <div class="list-item-sub">${escapeHtml(c.phone)}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <a class="btn-ghost" href="tel:${encodeURIComponent(c.phone)}">Call</a>
+            <a class="btn-ghost" target="_blank" href="https://wa.me/${c.phone.replace(/\D/g, '')}">WA</a>
+            <button class="btn-danger" onclick="deleteContact(${i})">×</button>
+          </div>
+        </div>`).join('');
+    }
+    window.deleteContact = (i) => { const l = getJSON('elite_contacts'); l.splice(i, 1); setJSON('elite_contacts', l); renderContacts(); };
+    document.getElementById('addContactBtn').addEventListener('click', () => {
+      const n = document.getElementById('contactName'), p = document.getElementById('contactPhone');
+      if (!n.value.trim() || !p.value.trim()) return;
+      const l = getJSON('elite_contacts'); l.unshift({ name: n.value.trim(), phone: p.value.trim() });
+      setJSON('elite_contacts', l); n.value = ''; p.value = ''; renderContacts();
+    });
+
+    document.getElementById('clearChatBtn').addEventListener('click', () => {
+      chat.innerHTML = ''; navigateTo('homePage', false);
+      addMsg('Chat saaf ho gayi. Boliye, kya karna hai?', 'ai');
+    });
+
+    function addMsg(text, who = 'ai') {
+      const div = document.createElement('div');
+      div.className = `msg ${who}`;
+      div.textContent = text;
+      chat.appendChild(div);
+      mainScroll.scrollTop = mainScroll.scrollHeight;
+    }
+
+    function openNativeApp(intentUrl, fallbackUrl, label) {
+      const isAndroid = /android/i.test(navigator.userAgent);
+      const wrap = document.createElement('div');
+      wrap.className = 'msg ai';
+      const p = document.createElement('div');
+      p.textContent = `${label} khol rahi hoon...`;
+      const actions = document.createElement('div');
+      actions.className = 'msg-actions';
+      const a = document.createElement('a');
+      a.href = isAndroid ? intentUrl : fallbackUrl;
+      a.className = 'btn-primary';
+      a.style.height = '34px';
+      a.textContent = `Open ${label}`;
+      actions.appendChild(a);
+      wrap.appendChild(p);
+      wrap.appendChild(actions);
+      chat.appendChild(wrap);
+      mainScroll.scrollTop = mainScroll.scrollHeight;
+      window.location.href = isAndroid ? intentUrl : fallbackUrl;
+    }
+
+    function speak(text) {
+      if (!ttsToggle.checked || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      isSpeaking = true;
+      if (recognition && isListening) { try { recognition.stop(); } catch {} }
+      const utter = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const preferred =
+        voices.find(v => v.lang.startsWith(currentLang.slice(0, 2)) && /female|woman|samantha|zira|aria|heera|google uk english female/i.test(v.name)) ||
+        voices.find(v => /female|samantha|zira|aria|google uk english female/i.test(v.name)) ||
+        voices.find(v => v.lang.startsWith('en'));
+      if (preferred) utter.voice = preferred;
+      utter.lang = currentLang;
+      utter.rate = 1.02;
+      utter.pitch = 1.08;
+      utter.onend = utter.onerror = () => {
+        isSpeaking = false;
+        if (wantListening && alwaysListenToggle.checked) scheduleRestart(350);
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function reply(text) { addMsg(text, 'ai'); speak(text); }
+
+    // Command Processor
+    function handleCommand(raw) {
+      const input = raw.trim();
+      if (!input) return;
+
+      const cmd = input.toLowerCase()
+        .replace(/^(hey elite|ok elite|hello elite|elite|اے ایلیٹ|ایلیٹ)[,\s]*/i, '')
+        .trim();
+
+      // Voice Back / Home / Close inside app
+      if (/(go back|back|wapis|peeche|band karo|close|home)/i.test(cmd)) {
+        navigateTo('homePage', false);
+        addMsg(input, 'user');
+        reply('Wapis home screen par aa gayi hoon.');
+        return;
+      }
+
+      navigateTo('homePage', false);
+      addMsg(input, 'user');
+
+      if (!cmd) { reply('Ji, main sun rahi hoon. Kya karna hai?'); return; }
+      if (/(stop listening|mic band|chup|rok do|sleep)/i.test(cmd)) {
+        stopVoice();
+        reply('Theek hai, mic band kar diya hai. Dobara Start Voice dabayein.');
+        return;
+      }
+      if (/(open settings|settings kholo)/i.test(cmd)) { navigateTo('settingsPage', true); reply('Settings page khol diya hai.'); return; }
+      if (/(light mode|white theme|light theme)/i.test(cmd)) { applyTheme('light'); reply('Light mode on kar diya hai.'); return; }
+      if (/(dark mode|black theme|dark theme)/i.test(cmd)) { applyTheme('dark'); reply('Dark mode on kar diya hai.'); return; }
+
+      const contacts = getJSON('elite_contacts');
+      const matchedContact = contacts.find(c => cmd.includes(c.name.toLowerCase()));
+
+      if (/(whatsapp|wa)/i.test(cmd)) {
+        if (matchedContact) {
+          const digits = matchedContact.phone.replace(/\D/g, '');
+          openNativeApp(`intent://send?phone=${digits}#Intent;scheme=whatsapp;package=com.whatsapp;end`, `https://wa.me/${digits}`, `${matchedContact.name} (WhatsApp)`);
+          speak(`${matchedContact.name} ki WhatsApp chat khol rahi hoon.`);
+          return;
+        }
+        const phone = cmd.match(/\+?\d{10,13}/);
+        const msgText = cmd.replace(/(open|send|message|msg|on|to|whatsapp|wa|kholo|bhejo|ko|par)/gi, '').replace(/\+?\d{10,13}/g, '').trim();
+        if (phone) {
+          const digits = phone[0].replace(/\D/g, '');
+          openNativeApp(`intent://send?phone=${digits}&text=${encodeURIComponent(msgText || 'Salam')}#Intent;scheme=whatsapp;package=com.whatsapp;end`, `https://wa.me/${digits}?text=${encodeURIComponent(msgText || 'Salam')}`, 'WhatsApp');
+        } else {
+          openNativeApp(`intent://send?text=${encodeURIComponent(msgText)}#Intent;scheme=whatsapp;package=com.whatsapp;end`, 'https://wa.me/', 'WhatsApp');
+        }
+        speak('WhatsApp khol rahi hoon.');
+        return;
+      }
+
+      if (/(call|phone|dial)/i.test(cmd)) {
+        if (matchedContact) { window.location.href = `tel:${matchedContact.phone}`; reply(`${matchedContact.name} ko call mila rahi hoon.`); return; }
+        const num = cmd.match(/\+?\d{7,13}/);
+        window.location.href = num ? `tel:${num[0]}` : 'tel:';
+        reply(num ? `${num[0]} par call mila rahi hoon.` : 'Phone dialer khol rahi hoon.');
+        return;
+      }
+
+      if (/(sms|text message)/i.test(cmd)) {
+        const num = cmd.match(/\+?\d{7,13}/);
+        const body = cmd.replace(/(send|sms|text|message|to|bhejo|ko|\+?\d{7,13})/gi, '').trim();
+        window.location.href = `sms:${num ? num[0] : ''}${body ? `?body=${encodeURIComponent(body)}` : ''}`;
+        reply('SMS app khol rahi hoon.');
+        return;
+      }
+
+      if (/(email|gmail|mail)/i.test(cmd)) {
+        const em = cmd.match(/[\w.-]+@[\w.-]+\.\w+/);
+        if (em) { window.location.href = `mailto:${em[0]}`; reply(`${em[0]} ko email open kar rahi hoon.`); }
+        else { openNativeApp('intent://#Intent;package=com.google.android.gm;end', 'https://mail.google.com', 'Gmail'); speak('Gmail khol rahi hoon.'); }
+        return;
+      }
+
+      if (/(meeting|calendar|event|schedule)/i.test(cmd)) {
+        const title = cmd.replace(/(schedule|create|add|meeting|calendar|event|rakho|set)/gi, '').trim() || 'Elite AI Meeting';
+        openNativeApp(`intent://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}#Intent;scheme=https;package=com.google.android.calendar;end`, `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}`, 'Calendar');
+        speak(`Calendar mein "${title}" khol rahi hoon.`);
+        return;
+      }
+
+      if (/(youtube|play|video|song|gaana)/i.test(cmd)) {
+        const q = cmd.replace(/(open|search|on|in|play|youtube|app|kholo|chalao|lagao|video|gaana|song|par|mein)/gi, '').trim();
+        if (q) {
+          const isAndroid = /android/i.test(navigator.userAgent);
+          const ytWeb = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+          const ytIntent = `intent://www.youtube.com/results?search_query=${encodeURIComponent(q)}#Intent;scheme=https;package=com.google.android.youtube;end`;
+          viewerTitle.textContent = q;
+          viewerFrame.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(q)}`;
+          viewerExternalBtn.href = isAndroid ? ytIntent : ytWeb;
+          navigateTo('viewerPage', true);
+          speak(`YouTube par "${q}" chala rahi hoon. Wapis aane ke liye back bolein.`);
+        } else {
+          openNativeApp('intent://#Intent;package=com.google.android.youtube;end', 'https://m.youtube.com', 'YouTube');
+          speak('YouTube khol rahi hoon.');
+        }
+        return;
+      }
+
+      if (/(time|waqt|kitne baje)/i.test(cmd)) {
+        reply(`Abhi ${new Date().toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' })} ho rahe hain.`);
+        return;
+      }
+      if (/(date|tareekh|aaj kya din)/i.test(cmd)) {
+        reply(`Aaj ${new Date().toLocaleDateString('en-PK', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} hai.`);
+        return;
+      }
+      if (/(show notes|my notes|notes dikhao)/i.test(cmd)) {
+        navigateTo('notesPage', true);
+        reply('Notes page khol diya hai.');
+        return;
+      }
+      if (/(note|remember|yaad rakh|reminder)/i.test(cmd)) {
+        const noteText = cmd.replace(/(save|add|create|note|remember|yaad rakhna|yaad rakh|reminder|ke|that|mera)/gi, '').trim();
+        if (noteText) {
+          const notes = getJSON('elite_notes'); notes.unshift(noteText); setJSON('elite_notes', notes);
+          reply(`Note save ho gaya: "${noteText}".`);
+        } else { navigateTo('notesPage', true); reply('Notes page khol diya hai.'); }
+        return;
+      }
+      if (/(salam|assalam|hello|hi|hey|kya haal)/i.test(cmd)) {
+        reply('Walikum Salam! Main Elite AI hoon. Start Voice dabayein aur koi bhi command bolein.');
+        return;
+      }
+
+      const q = cmd.replace(/(search|google|on|for|dhundo|batao|par)/gi, '').trim() || cmd;
+      openNativeApp(`https://www.google.com/search?q=${encodeURIComponent(q)}`, `https://www.google.com/search?q=${encodeURIComponent(q)}`, 'Google Search');
+      speak(`Google par "${q}" search kar rahi hoon.`);
+    }
+
+    // Continuous Speech Recognition
+    function setListeningUI(active) {
+      isListening = active;
+      const showActive = active || wantListening;
+      micBtn.classList.toggle('listening', showActive);
+      startVoiceBtn.classList.toggle('listening', showActive);
+      headerDot.classList.toggle('listening', showActive);
+      voiceBanner.classList.toggle('show', showActive);
+      startVoiceLabel.textContent = showActive ? 'Stop Voice' : 'Start Voice';
+      headerStatus.textContent = showActive ? (isSpeaking ? 'Speaking...' : 'Listening...') : 'Ready';
+      heroSub.textContent = showActive
+        ? 'Mic active hai — Stop dabane tak chalta rahega'
+        : 'Start Voice dabayein — jab tak band na karein, chalti rahegi';
+      voiceBannerText.textContent = currentLang === 'ur-PK' ? 'Sun rahi hoon... boliye' : 'Continuous listening active...';
+    }
+
+    function scheduleRestart(delay = 300) {
+      clearTimeout(restartTimer);
+      restartTimer = setTimeout(() => {
+        if (!wantListening || isSpeaking || isListening || !recognition) return;
+        try { recognition.lang = currentLang; recognition.start(); } catch {}
+      }, delay);
+    }
+
+    function startVoice() {
+      if (!recognition) { addMsg('Is browser mein Speech Recognition supported nahi hai. Chrome use karein.', 'ai'); return; }
+      wantListening = true;
+      requestWakeLock();
+      setListeningUI(true);
+      try { recognition.lang = currentLang; recognition.start(); } catch {}
+    }
+
+    function stopVoice() {
+      wantListening = false;
+      clearTimeout(restartTimer);
+      releaseWakeLock();
+      if (recognition) { try { recognition.stop(); } catch {} }
+      setListeningUI(false);
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = currentLang;
+      recognition.interimResults = false;
+      recognition.continuous = false;
+
+      recognition.onstart = () => setListeningUI(true);
+      recognition.onresult = (event) => handleCommand(event.results[0][0].transcript);
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          wantListening = false
